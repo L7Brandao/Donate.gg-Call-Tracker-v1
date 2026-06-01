@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Donate.gg — Call Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#0a0a0f;--bg2:#111118;--bg3:#1a1a24;--border:#252535;--border2:#32324a;--text:#e8e8f0;--text2:#8888aa;--text3:#555570;--green:#00e87a;--amber:#ffaa00;--blue:#4488ff;--purple:#aa77ff;--gray:#667788;--red:#ff4466;--orange:#ff7744;--teal:#00ccbb;--pink:#ff66aa}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;gap:12px;flex-wrap:wrap}
+.logo{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;color:var(--green);letter-spacing:2px;white-space:nowrap}
+.logo span{color:var(--text3);font-weight:400}
+.stats-bar{display:flex;gap:14px;flex-wrap:wrap}
+.stat{text-align:center}
+.stat-num{font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600;line-height:1}
+.stat-lbl{font-size:9px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+.prog-wrap{width:120px;display:flex;flex-direction:column;gap:3px}
+.prog-bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:var(--green);border-radius:2px;transition:width 0.3s}
+.prog-txt{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text2);text-align:right}
+.legend{display:flex;gap:10px;flex-wrap:wrap;padding:6px 20px;background:var(--bg2);border-bottom:1px solid var(--border)}
+.li{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text3);font-family:'IBM Plex Mono',monospace}
+.ld{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.controls{background:var(--bg2);border-bottom:1px solid var(--border);padding:8px 20px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;position:sticky;top:52px;z-index:99}
+input.srch{font-family:'IBM Plex Mono',monospace;font-size:12px;padding:5px 10px;background:var(--bg3);border:1px solid var(--border2);border-radius:4px;color:var(--text);outline:none;width:200px}
+input.srch:focus{border-color:var(--green)}
+.fb{font-family:'IBM Plex Mono',monospace;font-size:10px;padding:4px 9px;border-radius:4px;border:1px solid var(--border2);background:transparent;color:var(--text3);cursor:pointer;letter-spacing:1px;text-transform:uppercase;transition:all 0.12s;white-space:nowrap}
+.fb:hover{border-color:var(--text2);color:var(--text2)}
+.fb.on{background:var(--green);border-color:var(--green);color:#000;font-weight:600}
+.export-btn{font-family:'IBM Plex Mono',monospace;font-size:10px;padding:4px 10px;border-radius:4px;border:1px solid var(--green);background:transparent;color:var(--green);cursor:pointer;letter-spacing:1px;text-transform:uppercase;margin-left:auto;transition:all 0.12s}
+.export-btn:hover{background:var(--green);color:#000}
+.main{padding:12px 20px 60px}
+.sec-hdr{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--text3);text-transform:uppercase;padding:14px 0 6px;border-bottom:1px solid var(--border);margin-bottom:2px;display:flex;align-items:center;gap:8px}
+.sec-hdr span{color:var(--text2)}
+.row{display:grid;grid-template-columns:26px 1fr 90px 48px;gap:8px;align-items:start;padding:8px 6px 10px;border-radius:6px;border-left:2px solid transparent;margin-bottom:1px;transition:background 0.1s}
+.row:hover{background:var(--bg3)}
+.rn{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text3);padding-top:2px;text-align:right}
+.oname{font-size:13px;font-weight:500;color:var(--text);line-height:1.3}
+.ometa{font-size:11px;color:var(--text3);margin-top:2px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tag{font-family:'IBM Plex Mono',monospace;font-size:9px;padding:1px 5px;border-radius:3px;font-weight:600;white-space:nowrap}
+.t-leap{background:#ff446618;color:var(--red);border:1px solid #ff446633}
+.call-note{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--orange);margin-top:3px;font-style:italic;line-height:1.4;max-width:600px}
+.oamt{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500;color:var(--green);text-align:right;padding-top:2px;white-space:nowrap}
+.tz-badge{font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:600;padding:2px 4px;border-radius:3px;text-align:center;white-space:nowrap}
+.tz-ET{background:#00e87a12;color:#00e87a;border:1px solid #00e87a25}
+.tz-CT{background:#4488ff12;color:#4488ff;border:1px solid #4488ff25}
+.tz-MT{background:#ffaa0012;color:#ffaa00;border:1px solid #ffaa0025}
+.tz-PT{background:#aa77ff12;color:#aa77ff;border:1px solid #aa77ff25}
+.tz-HT{background:#ff886612;color:#ff8866;border:1px solid #ff886625}
+.tz-AKT{background:#66bbff12;color:#66bbff;border:1px solid #66bbff25}
+.tz-x{background:#66778812;color:#667788;border:1px solid #66778825}
+.section-label{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:1.5px;color:var(--text3);text-transform:uppercase;margin-bottom:4px;margin-top:6px}
+.btns{display:flex;gap:4px;flex-wrap:wrap}
+.sb{font-family:'IBM Plex Mono',monospace;font-size:10px;padding:2px 8px;border-radius:12px;border:1px solid var(--border2);background:transparent;color:var(--text3);cursor:pointer;transition:all 0.1s;white-space:nowrap}
+.sb:hover{border-color:var(--text2);color:var(--text2)}
+.sb.vm.on{background:#ffaa0020;border-color:var(--amber);color:var(--amber)}
+.sb.spoke.on{background:#00e87a20;border-color:var(--green);color:var(--green)}
+.sb.email.on{background:#4488ff20;border-color:var(--blue);color:var(--blue)}
+.sb.direct.on{background:#aa77ff20;border-color:var(--purple);color:var(--purple)}
+.sb.noans.on{background:#66778820;border-color:var(--gray);color:var(--gray)}
+.sb.declined.on{background:#ff446620;border-color:var(--red);color:var(--red)}
+.db{font-family:'IBM Plex Mono',monospace;font-size:10px;padding:2px 8px;border-radius:3px;border:1px solid var(--border2);background:transparent;color:var(--text3);cursor:pointer;transition:all 0.1s;white-space:nowrap}
+.db:hover{border-color:var(--text2);color:var(--text2)}
+.db.prospect.on{background:#ff66aa18;border-color:var(--pink);color:var(--pink)}
+.db.contacted.on{background:#ffaa0018;border-color:var(--amber);color:var(--amber)}
+.db.replied.on{background:#4488ff18;border-color:var(--blue);color:var(--blue)}
+.db.callsched.on{background:#00ccbb18;border-color:var(--teal);color:var(--teal)}
+.db.pitchdone.on{background:#aa77ff18;border-color:var(--purple);color:var(--purple)}
+.db.contract.on{background:#ff886618;border-color:var(--orange);color:var(--orange)}
+.db.signed.on{background:#00e87a18;border-color:var(--green);color:var(--green)}
+.db.won.on{background:#00e87a30;border-color:var(--green);color:var(--green);font-weight:600}
+.db.lost.on{background:#ff446618;border-color:var(--red);color:var(--red)}
+.db.dead.on{background:#66778818;border-color:var(--gray);color:var(--gray)}
+.status-row{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.status-lbl{font-family:'IBM Plex Mono',monospace;font-size:10px}
+.clear-btn{font-size:9px;font-family:'IBM Plex Mono',monospace;background:none;border:none;color:var(--text3);cursor:pointer;padding:0 2px}
+.clear-btn:hover{color:var(--red)}
+textarea.notes{font-family:'IBM Plex Mono',monospace;font-size:11px;padding:4px 8px;background:var(--bg3);border:1px solid var(--border);border-radius:4px;color:var(--text2);outline:none;width:100%;margin-top:5px;resize:none;height:26px;transition:height 0.15s}
+textarea.notes:focus{border-color:var(--border2);height:54px}
+.empty{text-align:center;padding:3rem;color:var(--text3);font-family:'IBM Plex Mono',monospace;font-size:13px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">DONATE.GG <span>// CALL TRACKER // JUNE 1 2026</span></div>
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-num" id="s-vm" style="color:var(--amber)">0</div><div class="stat-lbl">Voicemail</div></div>
+    <div class="stat"><div class="stat-num" id="s-spoke" style="color:var(--green)">0</div><div class="stat-lbl">Spoke to</div></div>
+    <div class="stat"><div class="stat-num" id="s-email" style="color:var(--blue)">0</div><div class="stat-lbl">Emailed</div></div>
+    <div class="stat"><div class="stat-num" id="s-direct" style="color:var(--purple)">0</div><div class="stat-lbl">Direct</div></div>
+    <div class="stat"><div class="stat-num" id="s-noans" style="color:var(--gray)">0</div><div class="stat-lbl">No Answer</div></div>
+    <div class="stat"><div class="stat-num" id="s-declined" style="color:var(--red)">0</div><div class="stat-lbl">Declined</div></div>
+    <div class="stat"><div class="stat-num" id="s-todo" style="color:var(--text)">227</div><div class="stat-lbl">Remaining</div></div>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-bar"><div class="prog-fill" id="pbar"></div></div>
+    <div class="prog-txt" id="ptxt">0 / 227</div>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="li"><div class="ld" style="background:var(--amber)"></div>Voicemail</div>
+  <div class="li"><div class="ld" style="background:var(--green)"></div>Spoke to</div>
+  <div class="li"><div class="ld" style="background:var(--blue)"></div>Emailed</div>
+  <div class="li"><div class="ld" style="background:var(--purple)"></div>Direct contact</div>
+  <div class="li"><div class="ld" style="background:var(--gray)"></div>No answer</div>
+  <div class="li"><div class="ld" style="background:var(--red)"></div>Declined</div>
+  <div style="width:1px;background:var(--border);margin:0 4px"></div>
+  <div class="li"><div class="ld" style="background:var(--green);border-radius:2px"></div>ET</div>
+  <div class="li"><div class="ld" style="background:var(--blue);border-radius:2px"></div>CT</div>
+  <div class="li"><div class="ld" style="background:var(--amber);border-radius:2px"></div>MT</div>
+  <div class="li"><div class="ld" style="background:var(--purple);border-radius:2px"></div>PT</div>
+  <div class="li"><div class="ld" style="background:#ff8866;border-radius:2px"></div>HT</div>
+  <div class="li"><div class="ld" style="background:#66bbff;border-radius:2px"></div>AKT</div>
+</div>
+
+<div class="controls">
+  <input class="srch" id="srch" type="text" placeholder="search orgs or cities..." oninput="render()">
+  <button class="fb on" id="f-all" onclick="setF('all')">ALL</button>
+  <button class="fb" id="f-ET" onclick="setF('ET')">ET</button>
+  <button class="fb" id="f-CT" onclick="setF('CT')">CT</button>
+  <button class="fb" id="f-MT" onclick="setF('MT')">MT</button>
+  <button class="fb" id="f-PT" onclick="setF('PT')">PT</button>
+  <button class="fb" id="f-todo" onclick="setF('todo')">TODO</button>
+  <button class="fb" id="f-done" onclick="setF('done')">CALLED</button>
+  <button class="fb" id="f-leap" onclick="setF('leap')">LEAP ORGS</button>
+  <button class="export-btn" onclick="exportCSV()">EXPORT CSV</button>
+</div>
+
+<div class="main" id="main"></div>
+
+<script>
+const ORGS = [
+  ['Make-A-Wish America',167137.47,'Phoenix, AZ','CT','direct','won','Leap-managed org',true],
+  ['Arctic Fox Daily Wildlife Rescue Inc',154808.09,'Unknown','—','direct','prospect','Leap org. Bridge: Rejected.',true],
+  ['St. Jude Children\'s Research Hospital',47559.36,'Memphis, TN','CT','direct','won','Leap-managed org',true],
+  ['David Sheldrick Wildlife Trust USA Inc.',39948.56,'Washington, D.C.','ET','declined','dead','Declined partnership',false],
+  ['2Wish',39375.47,'Unknown','—','','contacted','Added from May 29th sheet',false],
+  ['American Society for the Prevention of Cruelty to Animals',37953.35,'New York, NY','ET','spoke','contacted','Spoke to someone, no further progress',false],
+  ['National Foundation for the CDC',34783.22,'Atlanta, GA','ET','direct','contract','DA sent, no update',false],
+  ['Musk Foundation',32453.77,'Austin, TX','CT','declined','prospect','Leap-managed org. Declined.',true],
+  ['American Red Cross',28063.43,'Washington, D.C.','ET','direct','contract','DA sent 5/19. Christina Elmo acknowledged. Peer intro to St. Jude 5/20. No reply since. Case #00178618 open with Ross (Ombuds). Follow up 6/1.',false],
+  ['American Respiratory Care Foundation',25499.65,'Irving, TX','CT','','contacted','No outreach logged',false],
+  ['UNICEF',23447.23,'New York, NY','ET','spoke','contacted','Spoke to someone, no progress',false],
+  ['SEEDS FOR AUTISM',23419.54,'Unknown','—','email','replied','Replied showing interest',false],
+  ['Gamblers Anonymous Intl Service Office',23061.27,'Los Angeles, CA','PT','vm','replied','Voicemail left, showed interest',false],
+  ['Dont Forget Us Pet US a Non Profit Corporation',22211.93,'Washington, D.C.','ET','direct','signed','DA executed 5/13. Bridge: Under Review. RFI email in Leap\'s inbox - Leap needs to respond.',false],
+  ['Beagle Freedom Project',20621.80,'Los Angeles, CA','PT','direct','prospect','Leap-managed org',true],
+  ['National Breast Cancer Foundation, Inc.',19247.99,'Frisco, TX','CT','vm','dead','Declined twice',false],
+  ['Big Dog Ranch Rescue Inc',19072.64,'Loxahatchee, FL','ET','direct','signed','DA executed by Polo 5/26. Mike Frallicciardi CFO (561-480-5085). Bridge KYB+TOS link generated by Sun. Not yet sent to org.',false],
+  ['World Animal Protection',18722.67,'New York, NY','ET','direct','signed','DA executed 5/20. Danny called Kara to close. Bridge: Rejected. Investigate rejection.',false],
+  ['Troll House Animal Sanctuary',17395.84,'Unknown','—','direct','signed','DA executed. Docs submitted to Bridge via Leap 5/21. Bridge: Under Review. RFI email in Leap\'s inbox.',false],
+  ['Mental Health America',16549.52,'Alexandria, VA','ET','direct','signed','DA executed 5/13 by Polo. Bridge: Incomplete. Nora Curry (ecurry@mhanational.org). KYB/TOS link needs to be sent.',false],
+  ['Rainforest Foundation Inc',16171.66,'New York, NY','ET','direct','signed','DA executed by Polo 5/26. Suzanne Pelletier. Bridge KYB+TOS link generated by Sun. Not yet sent to org.',false],
+  ['Testicular Cancer Foundation',15000.96,'Chicago, IL','CT','','contacted','No outreach logged',false],
+  ['SETI Institute',14546.54,'Mountain View, CA','PT','','contacted','No outreach logged',false],
+  ['Prostate Cancer Foundation',14157.52,'Santa Monica, CA','PT','','contacted','No outreach logged',false],
+  ['The National Federation of the Blind',14151.38,'Baltimore, MD','ET','spoke','contacted','3 follow-ups sent (5/5, 5/15, 5/18). No reply. Patti Chang concern about ACH/bank info (not required). Final push or mark cold.',false],
+  ['National Black Women\'s Health Project (BWHI)',13215.31,'Washington, D.C.','ET','spoke','contacted','BWHI newsletter received 5/30. No active outreach logged.',false],
+  ['Gay & Lesbian Community Services Center of OC',12519.74,'Santa Ana, CA','PT','spoke','dead','Declined crypto 5/7. Nima said stand by. Bridge: Incomplete.',false],
+  ['Jewish Federation of Greater Pittsburgh',12183.77,'Pittsburgh, PA','ET','vm','contacted','Voicemail left, no response',false],
+  ['American Cancer Society',11555.37,'Atlanta, GA','ET','email','replied','Esther Ahn says ACS won\'t sign agreements to receive donations. Needs Leap voice call with Esther. Greg Juedeman also CC\'d.',false],
+  ['SAVE THE FROGS!',11448.73,'Half Moon Bay, CA','PT','direct','signed','DA executed. Kerry Kriger completed KYC/TOS 5/7. Bridge: Under Review. RFI email in Leap\'s inbox.',false],
+  ['Go2 for Lung Cancer',11418.47,'Washington, D.C.','ET','direct','callsched','Call rescheduled - Katie Morello out sick 6/1. Bridget Purchatzke + Elaine Eyres from GO2. Reschedule link sent.',false],
+  ['Wounded Warrior Project Inc.',11275.74,'Jacksonville, FL','ET','vm','contacted','Called (904) 405-1213 twice on May 18 (8:43 AM + 8:46 AM) - 904 = Jacksonville, FL matches WWP HQ. Also emailed previously.',false],
+  ['Water.org',10843.13,'Kansas City, MO','CT','direct','contract','Leap org. DA sent by Polo 5/11. Water.org legal submitted amendment via Ironclad 5/29. Nima flagged potential rep issue internally. Leap asked Nima for direction 6/1. Do not contact Erin directly.',true],
+  ['Atlanta-Fulton County Zoo Inc',10809.70,'Atlanta, GA','ET','email','contacted','Emailed, no reply',false],
+  ['Alaska Geographic Association',10727.30,'Anchorage, AK','AKT','','contacted','No outreach logged',false],
+  ['Friends of Animals',10512.32,'Darien, CT','ET','','','No outreach logged',false],
+  ['Testicular Cancer Society',10207.33,'Cincinnati, OH','ET','declined','dead','Declined',false],
+  ['Cameron Park Zoological & Botanical Society',10078.06,'Waco, TX','CT','','contacted','No outreach logged',false],
+  ['Mars Society Inc',9889.94,'Unknown','—','','contacted','Added from May 29th sheet',false],
+  ['Zoo Miami Foundation, Inc.',9837.61,'Miami, FL','ET','vm','contacted','Called (305) 255-5551 May 19 - direct line for Jose Romano, President & CEO. Left voicemail.',false],
+  ['Machine Intelligence Research Institute Inc',9592.99,'Berkeley, CA','PT','','contacted','No outreach logged',false],
+  ['Friends of Big Bear Valley',9475.76,'Big Bear Lake, CA','PT','','contacted','No outreach logged',false],
+  ['Sesame Workshop',9445.06,'New York, NY','ET','','contacted','No outreach logged',false],
+  ['Soul of Palestine',9308.79,'Unknown','—','','contacted','No outreach logged',false],
+  ['HOLLA',9210.63,'New York, NY','ET','','contacted','No outreach logged',false],
+  ['Ronald Mcdonald House of New York Inc',8769.31,'New York, NY','ET','spoke','contacted','Called May 18 - contact saved in phone (confirmed outgoing call in call history).',false],
+  ['American Foundation for Suicide Prevention',8760.06,'New York, NY','ET','','contacted','Added from May 29th sheet',false],
+  ['My Autism Connection Inc',8581.82,'Unknown','—','','contacted','No outreach logged',false],
+  ['Players Philanthropy Fund (PPF)',8300.00,'Towson, MD','ET','email','contacted','$8,300 raised. Leighton Jacobus (Sr. Director of Strategic Partnerships) auto-reply loops back to info@ppf.org. Emailed info@ppf.org 5/27. No human response. Try LinkedIn for Leighton.',false],
+  ['World Central Kitchen, Inc.',7938.50,'Washington, D.C.','ET','email','contacted','Email bounced (MAILER-DAEMON). Forwarded to Leap 5/28. Need direct WCK contact.',false],
+  ['Mini Therapy Horses',7758.77,'Unknown','—','','','No outreach logged',false],
+  ['San Diego Humane Society',7271.83,'San Diego, CA','PT','direct','contract','Call held. DA sent 5/20. Jennifer Grantham (VP Philanthropy) said getting to CFO week of 5/25. Followed up 5/28 + 6/1.',false],
+  ['HEAL Palestine Inc.',7170.26,'Unknown','—','','contacted','No outreach logged',false],
+  ['America250.org, Inc.',7002.38,'Washington, D.C.','ET','direct','contract','Draft DA sent to Peter Gichuru 5/19. Peter forwarded to counsel same day. Followed up 6/1. 13 days no reply.',false],
+  ['Child\'s Play',6970.61,'Mercer Island, WA','PT','','contacted','No outreach logged',false],
+  ['Autism Speaks',6827.53,'New York, NY','ET','direct','contract','DA template sent 5/28 (Eman Jaradat confirmed access). Legal reviewing. Peter Pugliese also requested access. Lindsay Austin OOO until 6/2. Follow up 6/2.',false],
+  ['Alzheimers Research Foundation Inc',6722.35,'Woodbury, NY','ET','direct','signed','DA executed by Polo 5/29. Terri Neipert + Douglas Klinowski (signatory) + Michele Wyatt (controller). Bridge not started - need to send KYC/KYB link.',false],
+  ['Alzheimers Research and Prevention Foundation',6722.35,'Tucson, AZ','MT','vm','contacted','Called May 19 (named contact in call history - outgoing call confirmed). Left voicemail. Note: possible duplicate of row 45 (Alzheimers Research Foundation Inc). row 45',false],
+  ['Maui Ocean Center Marine Institute',6679.40,'Wailuku, HI','HT','','','No outreach logged',false],
+  ['Save the Bees USA',6639.69,'Austin, TX','CT','direct','replied','James Farrell (Founder) sent signatory info 5/28. DA pending Polo to send. buzzus@savethebeesusa.org',false],
+  ['The Tor Project Inc.',6599.39,'Seattle, WA','PT','','contacted','No outreach logged',false],
+  ['Save the Children Federation, Inc.',6546.92,'Fairfield, CT','ET','vm','contacted','Voicemail left',false],
+  ['MOMMIES IN NEED',5860.18,'Connecticut','ET','','','No outreach logged',false],
+  ['Bitcoin Policy Institute',5821.22,'Washington, D.C.','ET','direct','signed','KYC/TOS completed by Elsie Malunda 5/8. DA was never sent initially - Elsie asked 5/9 where it was. Escalate to Nima. Bridge: Rejected. Investigate.',false],
+  ['Movember Foundation',5786.03,'Los Angeles, CA','PT','','contacted','No outreach logged',false],
+  ['Fred Hutchinson Cancer Center',5602.10,'Seattle, WA','PT','','contacted','No outreach logged',false],
+  ['The Nonhuman Rights Project Inc.',5438.59,'Unknown','—','','contacted','Added from May 29th sheet',false],
+  ['Last Chance for Animals',5408.27,'Los Angeles, CA','PT','','contacted','No outreach logged',false],
+  ['Breast Cancer Research Foundation',5225.93,'New York, NY','ET','','','No outreach logged',false],
+  ['The Wild Animal Sanctuary',5158.05,'Keenesburg, CO','MT','','contacted','No outreach logged',false],
+  ['Awake Inc',5051.70,'Unknown','—','','','No outreach logged',false],
+  ['American Heart Association, Inc.',4988.99,'Dallas, TX','CT','direct','contract','James Hargreaves replied 5/20 about $5,200 donation. Next steps email sent 5/20. No further response.',false],
+  ['Free Wheelchair Mission',4819.31,'Irvine, CA','PT','','contacted','No outreach logged',false],
+  ['SHARE Cancer Support',4801.03,'New York, NY','ET','','contacted','No outreach logged',false],
+  ['World Wildlife Fund',4658.65,'Washington, D.C.','ET','direct','contract','DA sent, no update',false],
+  ['Pet Savers',4636.24,'Unknown','—','','contacted','No outreach logged',false],
+  ['Alveus Sanctuary Inc',4613.79,'Austin, TX','CT','','','No outreach logged',false],
+  ['Jobs To Move America',4464.87,'Los Angeles, CA','PT','','contacted','No outreach logged',false],
+  ['GEORGIA MOUNTAIN FOOD BANK INC',4351.61,'Gainesville, GA','ET','','contacted','No outreach logged',false],
+  ['Starlight Children\'s Foundation',4342.01,'Los Angeles, CA','PT','direct','replied','Rick Jardiolin replied. Was on hospital visit. Back 5/26. Next steps sent 5/28. No reply yet. Cell: 415-794-9349.',false],
+  ['Handicap International',4218.80,'Unknown','—','','contacted','Added from May 29th sheet',false],
+  ['Moms Helping Moms Foundation Inc',4167.63,'Flemington, NJ','ET','','','No outreach logged',false],
+  ['Borneo Orangutan Survival USA',4123.45,'Washington, D.C.','ET','declined','dead','Legal counsel reviewed and declined 5/20. Ben Callison.',false],
+  ['NYC Shiba Rescue',3994.52,'New York, NY','ET','','contacted','No outreach logged',false],
+  ['The North Carolina Coalition Against Domestic Violence, Inc.',3852.90,'Durham, NC','ET','','contacted','Added from May 29th sheet',false],
+  ['National Domestic Violence Hotline',3852.90,'Austin, TX','CT','','contacted','Added from May 29th sheet',false],
+  ['Sarcoma Foundation of America',3670.46,'Damascus, MD','ET','direct','contract','DA sent, no update',false],
+  ['Best Friends',3666.46,'Kanab, UT','MT','','contacted','No outreach logged',false],
+  ['SAVE THE CHIMPS',3637.50,'Fort Pierce, FL','ET','direct','contract','DA sent by Polo 5/12. James Meehan added legal questions via Doc comments. Forwarded to Day One Law 5/29. Follow-up to Day One Law sent 6/1.',false],
+  ['Islamic Relief USA',3429.95,'Alexandria, VA','ET','email','contacted','Emailed 5/21. Auto-acknowledgment only. No direct human contact. Need to find direct staff contact.',false],
+  ['Obesity Action Coalition Inc',3265.57,'Tampa, FL','ET','vm','contacted','Voicemail left',false],
+  ['One Tree Planted Inc',3257.56,'Shelburne, VT','ET','vm','dead','Emailed 5/21. Declined 5/22.',false],
+  ['Autistic Treatment Center, Inc.',3169.43,'Dallas, TX','CT','','contacted','No outreach logged',false],
+  ['Trees for the Future, Inc.',3088.82,'Silver Spring, MD','ET','direct','contract','Alexa approved draft DA 5/28 - all looks good. Official DocuSign pending Polo to send to Alexa + Cate (signatory).',false],
+  ['EVERY MOTHER COUNTS',3019.45,'New York, NY','ET','vm','contacted','Voicemail left',false],
+  ['International Fund for Animal Welfare',3012.27,'Yarmouth Port, MA','ET','email','callsched','Call scheduled',false],
+  ['Prevent Cancer Foundation',3005.05,'Alexandria, VA','ET','','','No outreach logged',false],
+  ['Prevent Child Abuse America',3000.76,'Chicago, IL','CT','','contacted','No outreach logged',false],
+  ['Children\'s Aid',2981.09,'New York, NY','ET','direct','contract','Next steps sent to Robin Demande. She handed off to Patty Landry (Director of Development Ops). Patty asked about donation source 5/29. Need to respond explaining pump.fun model.',false],
+  ['Hope for Fertility Foundation',2942.15,'Chicago, IL','CT','','','No outreach logged',false],
+  ['Helping Hands for Single Moms',2883.06,'Atlanta, GA','ET','direct','contract','Joanne Grady re-engaged 5/28 after audit delay. Polo confirmed DocuSign out for signatures 5/28. Awaiting Joanne\'s signature.',false],
+  ['Breakthrough T1D',2759.09,'New York, NY','ET','','contacted','No outreach logged',false],
+  ['Paws4ever',2755.85,'Unknown','—','','contacted','No outreach logged',false],
+  ['PETS IN NEED',2704.95,'Redwood City, CA','PT','','contacted','No outreach logged',false],
+  ['Paws With A Cause',2697.94,'Wayland, MI','ET','','contacted','No outreach logged',false],
+  ['No Kid Hungry by Share Our Strength',2644.74,'Washington, D.C.','ET','','contacted','No outreach logged',false],
+  ['Housing Unlimited, Inc.',2592.24,'Rockville, MD','ET','','','No outreach logged',false],
+  ['National Foundation for Infectious Diseases',2566.83,'Bethesda, MD','ET','','','No outreach logged',false],
+  ['Homeless Prenatal Program, Inc.',2561.38,'San Francisco, CA','PT','','contacted','No outreach logged',false],
+  ['FOODBANK INC',2478.92,'Unknown','—','','contacted','No outreach logged',false],
+  ['Helping Horse Inc',2472.76,'Virginia','ET','','','No outreach logged',false],
+  ['National Multiple Sclerosis Society',2468.78,'New York, NY','ET','','','No outreach logged',false],
+  ['Down Syndrome Foundation of Florida',2435.45,'Brandon, FL','ET','','contacted','No outreach logged',false],
+  ['World Food Program USA',2426.15,'Washington, D.C.','ET','','contacted','No outreach logged',false],
+  ['Make-A-Wish Central & South Texas',2408.12,'San Antonio, TX','CT','','contacted','No outreach logged',false],
+  ['Talboy Foundation Inc',2386.82,'Kansas City, MO','CT','','','No outreach logged',false],
+  ['SHELTER, Inc.',2365.01,'Concord, CA','PT','','contacted','No outreach logged',false],
+  ['THE KEEP A BREAST FOUNDATION',2357.99,'Carlsbad, CA','PT','direct','won','DA executed. Bridge: Active. Transfer sent 5/22. Shaney Jo Darden flagged transfer shows as income not donation - checking with accountants + legal. Confirm funds received.',false],
+  ['VANCOUVER HUMANE SOCIETY & S P C A',2252.94,'Vancouver, BC','PT','','contacted','No outreach logged',false],
+  ['Pathways Shelter for the Homeless',2237.38,'Yankton, SD','CT','','','No outreach logged',false],
+  ['Thurman Brisben Homeless Shelter Inc',2237.38,'Fredericksburg, VA','ET','','contacted','No outreach logged',false],
+  ['St John The Evangelist Homeless Shelter Inc',2237.38,'Unknown','—','','contacted','No outreach logged',false],
+  ['Good Neighbor Homeless Shelter',2237.38,'Unknown','—','','contacted','No outreach logged',false],
+  ['Womens Sports Foundation',2227.95,'New York, NY','ET','','contacted','No outreach logged',false],
+  ['Paws Humane Inc',2198.31,'Columbus, GA','ET','','contacted','No outreach logged',false],
+  ['PAWS AND STRIPES',2194.44,'Albuquerque, NM','MT','','contacted','No outreach logged',false],
+  ['Hope Cancer Resources',2040.61,'Fayetteville, AR','CT','','','No outreach logged',false],
+  ['Tax Foundation',1966.74,'Washington, D.C.','ET','','contacted','No outreach logged',false],
+  ['The Liv Project',1936.71,'New York, NY','ET','','','No outreach logged',false],
+  ['P\'Nuts Freedom Farm Animal Sanctuary Inc',1925.74,'New Jersey','ET','','','No outreach logged',false],
+  ['Oceana, Inc.',1855.85,'Washington, D.C.','ET','email','contacted','Email bounced - typo in address (oceana.orog). Correct: csharkey@oceana.org. Needs resend.',false],
+  ['FLORIDA AID TO ANIMALS',1834.59,'Florida','ET','','','No outreach logged',false],
+  ['PushBlack',1821.41,'Washington, D.C.','ET','','contacted','No outreach logged',false],
+  ['Turning Point USA',1809.27,'Chicago, IL','CT','','contacted','No outreach logged',false],
+  ['Down Syndrome Association of Greater Cincinnati',1735.20,'Cincinnati, OH','ET','','contacted','No outreach logged',false],
+  ['P.S. ARTS',1728.15,'Los Angeles, CA','PT','','prospect','No outreach logged',false],
+  ['Zoological Society of Cincinnati',1717.69,'Cincinnati, OH','ET','','','No outreach logged',false],
+  ['PREVENT CHILD ABUSE UTAH',1702.08,'Salt Lake City, UT','MT','','contacted','No outreach logged',false],
+  ['Prevent Child Abuse - Vermont',1701.23,'Burlington, VT','ET','','contacted','No outreach logged',false],
+  ['Prevent Child Abuse Arizona',1701.23,'Phoenix, AZ','MT','','contacted','No outreach logged',false],
+  ['Arizona Center for Nature Conservation',1681.24,'Phoenix, AZ','MT','','contacted','No outreach logged',false],
+  ['Global Down Syndrome Foundation',1673.37,'Denver, CO','MT','','contacted','No outreach logged',false],
+  ['GlobalGiving',1672.44,'Washington, D.C.','ET','','contacted','Added from May 29th sheet',false],
+  ['Bricks of Hope USA NFP',1639.35,'Chicago, IL','CT','','','No outreach logged',false],
+  ['Homeless Children\'s Network',1562.20,'San Francisco, CA','PT','','','No outreach logged',false],
+  ['Standardbred Retirement Foundation Inc',1553.81,'Cream Ridge, NJ','ET','direct','signed','DA executed. Bridge: Needs UBOs. Kellie Cruz (srfhorsesandkids@gmail.com) went silent after 5/7. Need to re-engage for UBO completion.',false],
+  ['Children in Need Inc',1515.13,'Unknown','—','','contacted','Added from May 29th sheet',false],
+  ['Doug the Pug Foundation',1509.83,'Nashville, TN','CT','','','No outreach logged',false],
+  ['K9s For Warriors',1502.13,'Ponte Vedra Beach, FL','ET','','','No outreach logged',false],
+  ['Purpose for Profit Foundation',1489.37,'Unknown','—','','','No outreach logged',false],
+  ['Tanganyika Wildlife Foundation',1473.31,'Goddard, KS','CT','','','No outreach logged',false],
+  ['National Center for Missing and Exploited Children',1436.85,'Alexandria, VA','ET','','','No outreach logged',false],
+  ['Dog House Adoptions Inc',1424.12,'Unknown','—','','contacted','Added from May 29th sheet',false],
+  ['Ocean Conservancy',1410.33,'Washington, D.C.','ET','','contacted','Added from May 29th sheet',false],
+  ['People for the Ethical Treatment of Animals (PETA)',1386.24,'Norfolk, VA','ET','','','No outreach logged',false],
+  ['Heal Animal Rescue',1373.87,'Nashville, TN','CT','','','No outreach logged',false],
+  ['Make A Wish Foundation of Alabama, Inc.',1310.77,'Birmingham, AL','CT','','','No outreach logged',false],
+  ['Marine Mammal Stranding Center',1287.67,'Brigantine, NJ','ET','','','No outreach logged',false],
+  ['National Down Syndrome Society',1286.01,'New York, NY','ET','','','No outreach logged',false],
+  ['International Ufo Bureau',1283.43,'Oklahoma City, OK','CT','','','No outreach logged',false],
+  ['American Eagle Foundation',1277.83,'Pigeon Forge, TN','ET','','','No outreach logged',false],
+  ['LGBTQ+ Collaborative',1259.83,'New England','ET','','','No outreach logged',false],
+  ['Charity: Water',1230.67,'New York, NY','ET','direct','contract','Calendly call 5/28 with Ashley Lange. Next steps sent 5/28. Followed up same day re: October Summit. No reply yet.',false],
+  ['VETERANS ON THE RISE',1216.76,'Jacksonville, FL','ET','','','No outreach logged',false],
+  ['Shiba Inu Rescue Association',1188.32,'Sterling, VA','ET','','','No outreach logged',false],
+  ['ST JUDES RANCH FOR CHILDREN (NEVADA)',1185.98,'Boulder City, NV','PT','','','No outreach logged',false],
+  ['SeniorCare Inc.',1181.68,'Leominster, MA','ET','','','No outreach logged',false],
+  ['Mental Health Resources Inc',1178.71,'St. Paul, MN','CT','','','No outreach logged',false],
+  ['Make-A-Wish Mid-South',1176.29,'Memphis, TN','CT','','','No outreach logged',false],
+  ['Mother\'s Refuge',1172.71,'Olathe, KS','CT','','','No outreach logged',false],
+  ['The Marine Mammal Center',1158.40,'Sausalito, CA','PT','','','No outreach logged',false],
+  ['Friends of the Charles Darwin Foundation',1157.41,'Washington, D.C.','ET','','','No outreach logged',false],
+  ['CureCervicalCancer',1126.30,'Los Angeles, CA','PT','','','No outreach logged',false],
+  ['Re:wild',1122.70,'Austin, TX','CT','','','No outreach logged',false],
+  ['SPCA International, Inc.',1122.51,'New York, NY','ET','','','No outreach logged',false],
+  ['The International Centre for Missing and Exploited Children',1116.22,'Alexandria, VA','ET','','','No outreach logged',false],
+  ['Wildlife Conservation International',1099.13,'Bronx, NY','ET','','','No outreach logged',false],
+  ['HERO DOGS INC',1093.26,'Brookeville, MD','ET','direct','replied','James replied 5/28 cautious but open. Explained pump.fun model. He asked for DA + next steps. Awaiting DA from Polo. hero@hero-dogs.org',false],
+  ['Living Beyond Breast Cancer',1068.67,'Bala Cynwyd, PA','ET','','','No outreach logged',false],
+  ['TREES FOREVER INC',1068.66,'Marion, IA','CT','','','No outreach logged',false],
+  ['Health and Medicine Policy Research Group',1047.87,'Chicago, IL','CT','','','No outreach logged',false],
+  ['World Vision, Inc.',1021.58,'Federal Way, WA','PT','','','No outreach logged',false],
+  ['Feeding America Riverside and San Bernardino Counties',1016.96,'Riverside, CA','PT','','','No outreach logged',false],
+  ['American Kennel Club Canine Health Foundation',1008.05,'Raleigh, NC','ET','','contacted','Added from May 29th sheet',false],
+  ['Morris Animal Foundation',963.44,'Denver, CO','MT','','','No outreach logged',false],
+  ['SeaLife Response, Rehabilitation and Research (SR3)',952.26,'Des Moines, WA','PT','','','No outreach logged',false],
+  ['Jobs For The Future Inc',942.55,'Boston, MA','ET','','','No outreach logged',false],
+  ['Plan International USA',928.79,'Warwick, RI','ET','','','No outreach logged',false],
+  ['White Coat Waste Project',920.45,'Washington, D.C.','ET','','','No outreach logged',false],
+  ['Tortoise Acres Rescue & Sanctuary',896.00,'Unknown','—','','','No outreach logged',false],
+  ['BABY2BABY',865.82,'Los Angeles, CA','PT','','','No outreach logged',false],
+  ['Newhouse Wildlife Rescue Corporation',845.54,'Chelmsford, MA','ET','','','No outreach logged',false],
+  ['Attention Deficit Disorder Association',823.13,'Wilmington, DE','ET','','','No outreach logged',false],
+  ['Wikimedia Foundation, Inc.',817.14,'San Francisco, CA','PT','','','No outreach logged',false],
+  ['RUFF START RESCUE INC',815.96,'Princeton, MN','CT','','','No outreach logged',false],
+  ['Magic Grants',814.64,'New York, NY','ET','direct','replied','Justin Ehrenhofer (President) replied 5/28 same-day with full EIN + signatory info. EIN: 82-5183590. info@magicgrants.org. Said can accept crypto to save fees. DA pending Polo.',false],
+  ['Petfinder Foundation',805.52,'New York, NY','ET','','','No outreach logged',false],
+  ['Fart Foster Adopt Rescue Transport',795.32,'Unknown','—','','','No outreach logged',false],
+  ['China Rescue Dogs Inc',771.17,'Unknown','—','','','No outreach logged',false],
+  ['Partnership to End Addiction',770.06,'New York, NY','ET','','','No outreach logged',false],
+  ['MOMS IN PRAYER INTERNATIONAL',762.67,'Poway, CA','PT','','','No outreach logged',false],
+  ['National Center for Victims of Crime Inc',760.59,'Washington, D.C.','ET','','','No outreach logged',false],
+  ['GiveDirectly, Inc',754.06,'New York, NY','ET','','','No outreach logged',false],
+  ['Employment Connection',748.87,'Cleveland, OH','ET','','','No outreach logged',false],
+  ['Salvation Army National Corp.',693.74,'Alexandria, VA','ET','','','No outreach logged',false],
+  ['Animal Care Centers of NYC',686.75,'New York, NY','ET','','','No outreach logged',false],
+  ['Mental Health America of Ohio, Inc.',676.50,'Columbus, OH','ET','','','No outreach logged',false],
+  ['Four PAWS International Inc',676.07,'Washington, D.C.','ET','','','No outreach logged',false],
+  ['Hand to Hold',664.68,'Austin, TX','CT','','','No outreach logged',false],
+  ['Laughter League',660.39,'Unknown','—','','','No outreach logged',false],
+  ['VISIONS/Services for the Blind and Visually Impaired',633.39,'New York, NY','ET','','','No outreach logged',false],
+  ['SEA TURTLE CONSERVANCY',621.54,'Gainesville, FL','ET','','','No outreach logged',false],
+  ['ARBOR DAY FOUNDATION',598.84,'Nebraska City, NE','CT','','','No outreach logged',false],
+  ['SpokAnimal',594.13,'Spokane, WA','PT','','','No outreach logged',false],
+  ['Habitat for Humanity International Inc',588.85,'Atlanta, GA','ET','','','No outreach logged',false],
+  ['Red Panda Network',579.81,'Portland, OR','PT','','','No outreach logged',false],
+  ['HAWAII ISLAND HUMANE SOCIETY, S.P.C.A',570.27,'Keaau, HI','HT','','','No outreach logged',false],
+  ['MOMS Orange County',565.43,'Poway, CA','PT','','','No outreach logged',false],
+  ['PAWS - Providing Animal Welfare Services',563.30,'Lynnwood, WA','PT','','','No outreach logged',false],
+  ['Special Needs Network Inc.',561.08,'Los Angeles, CA','PT','','','No outreach logged',false],
+  ['National FFA Foundation, Inc.',558.41,'Indianapolis, IN','ET','','','No outreach logged',false],
+  ['The Nature Conservancy',556.31,'Arlington, VA','ET','','','No outreach logged',false],
+  ['Beast Philanthropy',543.19,'Greenville, NC','ET','','','No outreach logged',false],
+  ['Slice Out Hunger',0.00,'New York, NY','ET','direct','signed','DA executed. Bridge: Rejected - UBO outstanding. Scott Wiener (info@sliceouthunger.org). UBO link generated by Sun. Nicole Ricketts UBO also needed. Flagged 5/26.',false],
+  ['Small Primate Animal Rescue TN (SPARTN Monkey Rescue)',0.00,'Tennessee','CT','direct','won','DA executed. Bridge: Active. Michael Robison (r2monke@gmail.com). Michael asked about fund cycle timing 5/15. Confirm full transfer.',false],
+  ['AR Wild',0.00,'Unknown','—','email','contacted','Next steps sent 5/27 to info@arwild.org. No reply yet.',false],
+  ['Games for Change',0.00,'New York, NY','ET','direct','dead','Kimberly (Sr. Director of Dev) had intro call. Provided signatory info 5/26. Legal/finance declined 5/28 - crypto income classification issue. Leandro acknowledged and left door open.',false],
+];
+
+const TZ_ORDER = ['ET','CT','MT','PT','HT','AKT','—'];
+const TZ_LABELS = {
+  ET:'🗽 Eastern Time — ET',
+  CT:'🌆 Central Time — CT',
+  MT:'⛰  Mountain Time — MT',
+  PT:'🌊 Pacific Time — PT',
+  HT:'🏝  Hawaii Time — HT',
+  AKT:'🌨  Alaska Time — AKT',
+  '—':'❓ Unknown Timezone'
+};
+
+const CALL_STATUSES = {
+  vm:     {label:'Voicemail',       color:'#ffaa00'},
+  spoke:  {label:'Spoke to someone',color:'#00e87a'},
+  email:  {label:'Emailed',         color:'#4488ff'},
+  direct: {label:'Direct contact',  color:'#aa77ff'},
+  noans:  {label:'No answer',       color:'#667788'},
+  declined:{label:'Declined',       color:'#ff4466'},
+};
+
+const DEAL_STAGES = [
+  {key:'prospect', label:'Prospect Added',     cls:'prospect', color:'#ff66aa'},
+  {key:'contacted',label:'Contacted',          cls:'contacted',color:'#ffaa00'},
+  {key:'replied',  label:'Replied / Interested',cls:'replied', color:'#4488ff'},
+  {key:'callsched',label:'Call Scheduled',     cls:'callsched',color:'#00ccbb'},
+  {key:'pitchdone',label:'Pitch Done',         cls:'pitchdone',color:'#aa77ff'},
+  {key:'contract', label:'Contract Sent',      cls:'contract', color:'#ff7744'},
+  {key:'signed',   label:'Signed',             cls:'signed',   color:'#00e87a'},
+  {key:'won',      label:'Closed Won',         cls:'won',      color:'#00e87a'},
+  {key:'lost',     label:'Lost',               cls:'lost',     color:'#ff4466'},
+  {key:'dead',     label:'Dead / Not Now',     cls:'dead',     color:'#667788'},
+];
+
+let callState = {};
+let dealState = {};
+let notesState = {};
+let filt = 'all';
+
+function load() {
+  try {
+    const c = localStorage.getItem('dgg_calls');
+    const d = localStorage.getItem('dgg_deals');
+    const n = localStorage.getItem('dgg_notes');
+    if (c) callState = JSON.parse(c);
+    if (d) dealState = JSON.parse(d);
+    if (n) notesState = JSON.parse(n);
+  } catch(e) {}
+  ORGS.forEach((o, i) => {
+    if (!callState[i] && o[4]) callState[i] = o[4];
+    if (!dealState[i] && o[5]) dealState[i] = o[5];
+    if (!notesState[i] && o[6] && o[6] !== 'No outreach logged' && o[6] !== 'Added from May 29th sheet') notesState[i] = o[6];
+  });
+}
+
+function save() {
+  try {
+    localStorage.setItem('dgg_calls', JSON.stringify(callState));
+    localStorage.setItem('dgg_deals', JSON.stringify(dealState));
+    localStorage.setItem('dgg_notes', JSON.stringify(notesState));
+  } catch(e) {}
+}
+
+function setCall(i, s) {
+  if (callState[i] === s) delete callState[i];
+  else callState[i] = s;
+  save(); updateStats(); render();
+}
+
+function setDeal(i, s) {
+  if (dealState[i] === s) delete dealState[i];
+  else dealState[i] = s;
+  save(); updateStats(); render();
+}
+
+function clearAll(i) {
+  delete callState[i]; delete dealState[i];
+  save(); updateStats(); render();
+}
+
+function updateNote(i, v) {
+  if (v.trim()) notesState[i] = v.trim();
+  else delete notesState[i];
+  save();
+}
+
+function setF(f) {
+  filt = f;
+  document.querySelectorAll('.fb').forEach(b => b.classList.remove('on'));
+  document.getElementById('f-' + f).classList.add('on');
+  render();
+}
+
+function fmt(n) {
+  return '$' + n.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+function updateStats() {
+  const cc = {vm:0, spoke:0, email:0, direct:0, noans:0, declined:0};
+  Object.values(callState).forEach(s => { if (cc[s] !== undefined) cc[s]++; });
+  const done = Object.keys(callState).length;
+  Object.keys(cc).forEach(k => {
+    const el = document.getElementById('s-' + k);
+    if (el) el.textContent = cc[k];
+  });
+  document.getElementById('s-todo').textContent = ORGS.length - done;
+  document.getElementById('pbar').style.width = ((done / ORGS.length) * 100).toFixed(1) + '%';
+  document.getElementById('ptxt').textContent = done + ' / ' + ORGS.length;
+}
+
+function render() {
+  const q = (document.getElementById('srch').value || '').toLowerCase();
+  const groups = {};
+
+  ORGS.forEach((o, i) => {
+    const [name, amt, city, tz, , , , isLeap] = o;
+    if (q && !name.toLowerCase().includes(q) && !city.toLowerCase().includes(q)) return;
+    const cs = callState[i];
+    const ds = dealState[i];
+    if (filt === 'ET' && tz !== 'ET') return;
+    if (filt === 'CT' && tz !== 'CT') return;
+    if (filt === 'MT' && tz !== 'MT') return;
+    if (filt === 'PT' && tz !== 'PT') return;
+    if (filt === 'todo' && cs) return;
+    if (filt === 'done' && !cs) return;
+    if (filt === 'leap' && !isLeap) return;
+    const t = tz || '—';
+    if (!groups[t]) groups[t] = [];
+    groups[t].push({o, i});
+  });
+
+  const CBORDER = {vm:'#ffaa00',spoke:'#00e87a',email:'#4488ff',direct:'#aa77ff',noans:'#667788',declined:'#ff4466'};
+  const DBORDER = {prospect:'#ff66aa',contacted:'#ffaa00',replied:'#4488ff',callsched:'#00ccbb',pitchdone:'#aa77ff',contract:'#ff7744',signed:'#00e87a',won:'#00e87a',lost:'#ff4466',dead:'#667788'};
+
+  let html = '';
+  let any = false;
+
+  TZ_ORDER.forEach(tz => {
+    const items = groups[tz];
+    if (!items || !items.length) return;
+    any = true;
+    const tzAmt = items.reduce((s, {o}) => s + o[1], 0);
+    html += `<div class="sec-hdr">${TZ_LABELS[tz] || tz} <span>${items.length} orgs &middot; ${fmt(tzAmt)}</span></div>`;
+
+    items.forEach(({o, i}) => {
+      const [name, amt, city, tz, initCall, initDeal, callNote, isLeap] = o;
+      const cs = callState[i];
+      const ds = dealState[i];
+      const csi = cs ? CALL_STATUSES[cs] : null;
+      const dsi = ds ? DEAL_STAGES.find(d => d.key === ds) : null;
+      const note = notesState[i] || '';
+      const bl = cs ? CBORDER[cs] : (ds ? DBORDER[ds] : 'transparent');
+
+      let dsTag = '';
+      if (ds) {
+        const dsInfo = DEAL_STAGES.find(d => d.key === ds);
+        if (dsInfo) dsTag = `<span class="tag" style="background:${dsInfo.color}18;color:${dsInfo.color};border:1px solid ${dsInfo.color}33">${dsInfo.label}</span>`;
+      }
+
+      const tzClass = ['ET','CT','MT','PT','HT','AKT'].includes(tz) ? 'tz-' + tz : 'tz-x';
+
+      html += `<div class="row" style="border-left-color:${bl}">
+        <div class="rn">${i + 1}</div>
+        <div>
+          <div class="oname">${name}${isLeap ? ' ⛔' : ''}</div>
+          <div class="ometa">
+            <span>${city}</span>
+            ${dsTag}
+            ${isLeap ? '<span class="tag t-leap">LEAP\'S ORG</span>' : ''}
+          </div>
+          ${callNote && callNote !== 'No outreach logged' && callNote !== 'Added from May 29th sheet' ? `<div class="call-note">${callNote}</div>` : ''}
+
+          <div style="height:8px"></div>
+
+          <div class="section-label">Call Status</div>
+          <div class="btns">
+            ${Object.entries(CALL_STATUSES).map(([k, v]) =>
+              `<button class="sb ${k}${cs === k ? ' on' : ''}" onclick="setCall(${i},'${k}')">${v.label}</button>`
+            ).join('')}
+          </div>
+
+          <div style="height:6px"></div>
+
+          <div class="section-label">Deal Stage</div>
+          <div class="btns">
+            ${DEAL_STAGES.map(d =>
+              `<button class="db ${d.cls}${ds === d.key ? ' on' : ''}" onclick="setDeal(${i},'${d.key}')">${d.label}</button>`
+            ).join('')}
+          </div>
+
+          ${(csi || dsi) ? `<div class="status-row">
+            ${csi ? `<div class="dot" style="background:${csi.color}"></div><span class="status-lbl" style="color:${csi.color}">${csi.label}</span>` : ''}
+            ${csi && dsi ? '<span style="color:var(--text3);font-size:11px">&middot;</span>' : ''}
+            ${dsi ? `<div class="dot" style="background:${dsi.color};border-radius:2px"></div><span class="status-lbl" style="color:${dsi.color}">${dsi.label}</span>` : ''}
+            <button class="clear-btn" onclick="clearAll(${i})">✕ clear</button>
+          </div>` : ''}
+
+          <textarea class="notes" placeholder="Notes..." onchange="updateNote(${i},this.value)" onblur="updateNote(${i},this.value)">${note}</textarea>
+        </div>
+        <div class="oamt">${fmt(amt)}</div>
+        <div class="${tzClass}">${tz}</div>
+      </div>`;
+    });
+  });
+
+  if (!any) html = '<div class="empty">// NO RESULTS</div>';
+  document.getElementById('main').innerHTML = html;
+}
+
+function exportCSV() {
+  const rows = [['#','Organization','Amount','City','Timezone','Call Status','Deal Stage','Notes','Leap Org']];
+  ORGS.forEach((o, i) => {
+    const cs = callState[i] ? CALL_STATUSES[callState[i]]?.label || callState[i] : '';
+    const ds = dealState[i] ? (DEAL_STAGES.find(d => d.key === dealState[i])?.label || dealState[i]) : '';
+    rows.push([
+      i + 1, o[0], o[1].toFixed(2), o[2], o[3],
+      cs, ds,
+      (notesState[i] || '').replace(/,/g, '|'),
+      o[7] ? 'YES' : ''
+    ]);
+  });
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'donate_gg_tracker_' + new Date().toISOString().slice(0, 10) + '.csv';
+  a.click();
+}
+
+load();
+updateStats();
+render();
+</script>
+</body>
+</html>
